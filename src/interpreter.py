@@ -1,4 +1,4 @@
-"""UVM interpreter: fetch, decode, execute loop (stage 3)."""
+"""UVM interpreter: fetch, decode, execute loop (stage 4)."""
 
 import argparse
 import sys
@@ -32,10 +32,19 @@ def _exec_write(mem: Memory, fields: Dict[str, int]) -> None:
     value = mem.read_register(fields["B"])
     mem.write_data(addr, value)
 
+def _exec_shr(mem: Memory, fields: Dict[str, int]) -> None:
+    """SHR: register B >>= value at memory address C."""
+    reg_addr = fields["B"]
+    mem_addr = fields["C"]
+    current = mem.read_register(reg_addr)
+    shift = mem.read_data(mem_addr)
+    mem.write_register(reg_addr, current >> shift)
+
 EXECUTORS = {
     OPCODE_LOAD: _exec_load,
     OPCODE_READ: _exec_read,
     OPCODE_WRITE: _exec_write,
+    OPCODE_SHR: _exec_shr,
 }
 
 def run_program(memory: Memory) -> int:
@@ -47,8 +56,6 @@ def run_program(memory: Memory) -> int:
         word = memory.fetch_word(pc)
         fields = decode_bytes(word)
         opcode = fields["A"]
-        if opcode == OPCODE_SHR:
-            raise NotImplementedError("SHR implemented in stage 4")
         executor = EXECUTORS.get(opcode)
         if executor is None:
             raise ValueError(f"Unknown opcode {opcode} at pc={pc}")
