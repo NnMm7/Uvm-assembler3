@@ -1,4 +1,4 @@
-"""Unit tests for UVM interpreter stage 3."""
+"""Unit tests for UVM interpreter stage 4."""
 
 import os
 import unittest
@@ -60,6 +60,58 @@ class TestInterpreterBasic(unittest.TestCase):
         self.assertEqual(mem.read_data(107), 200)
 
 
+class TestShrCommand(unittest.TestCase):
+    """Tests for SHR execution."""
+
+    def _run(self, commands, prefill=None):
+        """Encode, load, run, return memory."""
+        data = encode_program(commands)
+        mem = Memory()
+        mem.load_code(bytes(data))
+        if prefill:
+            for addr, value in prefill.items():
+                mem.write_data(addr, value)
+        run_program(mem)
+        return mem
+
+    def test_shr_by_zero(self):
+        """Shift by 0 leaves register unchanged."""
+        cmds = [
+            Command("LOAD", {"B": 0, "C": 100}),
+            Command("SHR", {"B": 0, "C": 50}),
+        ]
+        mem = self._run(cmds, prefill={50: 0})
+        self.assertEqual(mem.read_register(0), 100)
+
+    def test_shr_simple(self):
+        """256 >> 3 = 32."""
+        cmds = [
+            Command("LOAD", {"B": 0, "C": 200}),
+            Command("SHR", {"B": 0, "C": 50}),
+        ]
+        mem = self._run(cmds, prefill={50: 1})
+        self.assertEqual(mem.read_register(0), 100)
+
+    def test_shr_to_zero(self):
+        """Shift by more bits than value yields 0."""
+        cmds = [
+            Command("LOAD", {"B": 0, "C": 1}),
+            Command("SHR", {"B": 0, "C": 50}),
+        ]
+        mem = self._run(cmds, prefill={50: 10})
+        self.assertEqual(mem.read_register(0), 0)
+
+    def test_shr_uses_register_address(self):
+        """SHR reads shift amount from memory address in field C."""
+        cmds = [
+            Command("LOAD", {"B": 2, "C": 15}),
+            Command("LOAD", {"B": 0, "C": 200}),
+            Command("SHR", {"B": 0, "C": 15}),
+        ]
+        mem = self._run(cmds, prefill={15: 2})
+        self.assertEqual(mem.read_register(0), 50)
+
+
 class TestCopyArrayProgram(unittest.TestCase):
     """End-to-end test for copy_array.csv program."""
 
@@ -79,6 +131,23 @@ class TestCopyArrayProgram(unittest.TestCase):
         self.assertEqual(mem.read_data(20), 111)
         self.assertEqual(mem.read_data(21), 222)
         self.assertEqual(mem.read_data(22), 333)
+
+
+class TestShrProgram(unittest.TestCase):
+    """End-to-end test for shr_program.csv."""
+
+    def test_shr_saves_result_to_memory(self):
+        """Program computes 256 >> 3 and stores 32 at address 200."""
+        path = os.path.join(
+            os.path.dirname(__file__), "test_data", "shr_program.csv"
+        )
+        commands = parse_file(path)
+        data = encode_program(commands)
+        mem = Memory()
+        mem.load_code(bytes(data))
+        run_program(mem)
+        self.assertEqual(mem.read_data(200), 32)
+        self.assertEqual(mem.read_data(100), 3)
 
 
 if __name__ == "__main__":
