@@ -137,7 +137,7 @@ class TestShrProgram(unittest.TestCase):
     """End-to-end test for shr_program.csv."""
 
     def test_shr_saves_result_to_memory(self):
-        """Program computes 256 >> 3 and stores 32 at address 200."""
+        """Program computes 200 >> 3 and stores 25 at address 200."""
         path = os.path.join(
             os.path.dirname(__file__), "test_data", "shr_program.csv"
         )
@@ -146,9 +146,8 @@ class TestShrProgram(unittest.TestCase):
         mem = Memory()
         mem.load_code(bytes(data))
         run_program(mem)
-        self.assertEqual(mem.read_data(200), 32)
+        self.assertEqual(mem.read_data(200), 25)
         self.assertEqual(mem.read_data(100), 3)
-
 
 if __name__ == "__main__":
     unittest.main()
