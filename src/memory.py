@@ -7,6 +7,7 @@ DEFAULT_DATA_SIZE = 8192
 WORD_BYTES = 4
 REGISTER_COUNT = 32
 
+
 class Memory:
     """Separate code and data memory for UVM."""
 
@@ -19,6 +20,8 @@ class Memory:
         self.code: List[int] = [0] * code_size
         self.data: List[int] = [0] * data_size
         self.registers: List[int] = [0] * REGISTER_COUNT
+        self._raw_code: bytes = b""
+        self._code_count: int = 0
 
     def load_code(self, raw: bytes) -> int:
         """Load raw bytes into code memory, return command count."""
@@ -27,15 +30,15 @@ class Memory:
         count = len(raw) // WORD_BYTES
         if count > len(self.code):
             raise ValueError("Program too large for code memory")
-        for index in range(count):
-            offset = index * WORD_BYTES
-            self.code[index] = offset
         self._raw_code = raw
+        self._code_count = count
+        for index in range(count):
+            self.code[index] = index * WORD_BYTES
         return count
 
     def fetch_word(self, address: int) -> List[int]:
         """Fetch 4 bytes of command at given command index."""
-        if address < 0 or address >= len(self.code):
+        if address < 0 or address >= self._code_count:
             raise ValueError(f"Code address {address} out of range")
         offset = address * WORD_BYTES
         return list(self._raw_code[offset:offset + WORD_BYTES])

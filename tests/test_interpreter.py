@@ -1,14 +1,14 @@
 """Unit tests for UVM interpreter stage 3."""
 
 import os
-import tempfile
 import unittest
 
+from src.command import Command
 from src.encoder import encode_program
 from src.interpreter import run_program
 from src.memory import Memory
 from src.parser import parse_file
-from src.command import Command
+
 
 class TestInterpreterBasic(unittest.TestCase):
     """Tests for LOAD, READ, WRITE execution."""
@@ -42,22 +42,23 @@ class TestInterpreterBasic(unittest.TestCase):
     def test_write_to_memory(self):
         """WRITE stores register into data memory."""
         cmds = [
-            Command("LOAD", {"B": 0, "C": 777}),
-            Command("LOAD", {"B": 1, "C": 0}),
-            Command("WRITE", {"B": 0, "C": 5, "D": 1}),
+            Command("LOAD", {"B": 0, "C": 200}),
+            Command("LOAD", {"B": 1, "C": 5}),
+            Command("WRITE", {"B": 0, "C": 0, "D": 1}),
         ]
         mem = self._run(cmds)
-        self.assertEqual(mem.read_data(5), 777)
+        self.assertEqual(mem.read_data(5), 200)
 
     def test_write_with_offset(self):
         """WRITE adds offset C to base register D."""
         cmds = [
-            Command("LOAD", {"B": 0, "C": 888}),
+            Command("LOAD", {"B": 0, "C": 200}),
             Command("LOAD", {"B": 1, "C": 100}),
             Command("WRITE", {"B": 0, "C": 7, "D": 1}),
         ]
         mem = self._run(cmds)
-        self.assertEqual(mem.read_data(107), 888)
+        self.assertEqual(mem.read_data(107), 200)
+
 
 class TestCopyArrayProgram(unittest.TestCase):
     """End-to-end test for copy_array.csv program."""
@@ -78,6 +79,7 @@ class TestCopyArrayProgram(unittest.TestCase):
         self.assertEqual(mem.read_data(20), 111)
         self.assertEqual(mem.read_data(21), 222)
         self.assertEqual(mem.read_data(22), 333)
+
 
 if __name__ == "__main__":
     unittest.main()
