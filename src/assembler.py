@@ -1,13 +1,13 @@
-"""CLI entry point for UVM assembler."""
+"""CLI entry point for UVM assembler (stage 2)."""
 
 import argparse
-import os
 import sys
 from typing import List
 
 from src.command import Command
 from src.encoder import encode_program
 from src.parser import parse_file
+from src.writer import format_bytes, write_binary
 
 def _build_parser() -> argparse.ArgumentParser:
     """Create argument parser for the CLI."""
@@ -27,23 +27,22 @@ def _build_parser() -> argparse.ArgumentParser:
     return parser
 
 def _print_test(commands: List[Command], data: List[int]) -> None:
-    """Print intermediate representation and encoded bytes."""
+    """Print intermediate representation and encoded byte dump."""
     for cmd in commands:
         print(cmd)
     print("Encoded bytes:")
-    print(", ".join(f"0x{b:02X}" for b in data))
+    print(format_bytes(data))
 
 def main(argv=None) -> int:
-    """Run assembler CLI."""
+    """Run assembler CLI: parse, encode, write, report size."""
     parser = _build_parser()
     args = parser.parse_args(argv)
     commands = parse_file(args.input)
     data = encode_program(commands)
-    with open(args.output, "wb") as handle:
-        handle.write(bytes(data))
+    size = write_binary(args.output, data)
     if args.test:
         _print_test(commands, data)
-    print(f"Output size: {os.path.getsize(args.output)} bytes")
+    print(f"Output size: {size} bytes")
     return 0
 
 if __name__ == "__main__":

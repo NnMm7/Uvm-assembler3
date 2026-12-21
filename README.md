@@ -4,7 +4,8 @@
 
 CLI-приложение — ассемблер для учебной виртуальной машины (УВМ).
 Реализует разбор текстового представления команд в формате CSV
-и трансляцию в промежуточное представление (список объектов `Command`).
+и трансляцию во внутреннее промежуточное представление (список
+объектов `Command`).
 
 Поддерживаемые команды спецификации УВМ:
 
@@ -46,24 +47,31 @@ CLI-приложение — ассемблер для учебной вирту
 Запуск ассемблера:
 
 ```powershell
-.\run.bat assemble --input tests\test_data\sample_program.csv --output program.bin
+.\run.bat assemble --input tests\test_data\spec_vectors.csv --output spec.bin
+```
 
-Режим тестирования ассемблера:
-.\run.bat assemble --input tests\test_data\sample_program.csv --output program.bin --test
+Режим тестирования (выводит поля, байты и размер файла):
+
+```powershell
+.\run.bat assemble --input tests\test_data\spec_vectors.csv --output spec.bin --test
+```
 
 Запуск тестов:
+
+```powershell
 .\run.bat test
+```
 
-Linux / macOS / Git Bash
-Запуск ассемблера:
-./run.sh assemble --input tests/test_data/sample_program.csv --output program.bin
+### Linux / macOS / Git Bash
 
-Режим тестирования ассемблера:
-./run.sh assemble --input tests/test_data/sample_program.csv --output program.bin --test
-
-Запуск тестов:
+```bash
+./run.sh assemble --input tests/test_data/spec_vectors.csv --output spec.bin --test
 ./run.sh test
+```
 
-Альтернатива — напрямую через Python (любая ОС)
-python -m src.assembler --input tests/test_data/sample_program.csv --output program.bin --test
+### Альтернатива — напрямую через Python (любая ОС)
+
+```bash
+python -m src.assembler --input tests/test_data/spec_vectors.csv --output spec.bin --test
 python -m unittest discover -s tests -t . -v
+```
