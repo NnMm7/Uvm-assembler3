@@ -4,8 +4,7 @@
 
 CLI-приложение — ассемблер для учебной виртуальной машины (УВМ).
 Реализует разбор текстового представления команд в формате CSV
-и трансляцию во внутреннее промежуточное представление (список
-объектов `Command`).
+и трансляцию в промежуточное представление (список объектов `Command`).
 
 Поддерживаемые команды спецификации УВМ:
 
@@ -42,13 +41,29 @@ CLI-приложение — ассемблер для учебной вирту
 
 ## 3. Команды сборки и запуска тестов
 
+### Windows (PowerShell / cmd)
+
 Запуск ассемблера:
 
-```bash
-./run.sh assemble --input program.csv --output program.bin
+```powershell
+.\run.bat assemble --input tests\test_data\sample_program.csv --output program.bin
 
-Режим тестирования:
-./run.sh assemble --input program.csv --output program.bin --test
+Режим тестирования ассемблера:
+.\run.bat assemble --input tests\test_data\sample_program.csv --output program.bin --test
+
+Запуск тестов:
+.\run.bat test
+
+Linux / macOS / Git Bash
+Запуск ассемблера:
+./run.sh assemble --input tests/test_data/sample_program.csv --output program.bin
+
+Режим тестирования ассемблера:
+./run.sh assemble --input tests/test_data/sample_program.csv --output program.bin --test
 
 Запуск тестов:
 ./run.sh test
+
+Альтернатива — напрямую через Python (любая ОС)
+python -m src.assembler --input tests/test_data/sample_program.csv --output program.bin --test
+python -m unittest discover -s tests -t . -v
